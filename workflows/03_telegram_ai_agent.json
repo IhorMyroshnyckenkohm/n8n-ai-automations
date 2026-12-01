@@ -7,8 +7,8 @@
         "height": 220,
         "width": 560
       },
-      "id": "816e6b76-1a7e-4e5c-a4bc-4ff4c1a87bc0",
-      "name": "Note 6c1c4c",
+      "id": "4e7081bd-984b-42e7-97e7-d05d46b88f56",
+      "name": "Note 685633",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -23,7 +23,7 @@
         ],
         "additionalFields": {}
       },
-      "id": "0d898e27-6ecf-4ddf-a7eb-99dd4a477a30",
+      "id": "359d2118-913c-41bc-a0c4-09fe04e3ea1f",
       "name": "Telegram Trigger",
       "type": "n8n-nodes-base.telegramTrigger",
       "typeVersion": 1.1,
@@ -31,7 +31,7 @@
         0,
         0
       ],
-      "webhookId": "43fdd52d-a5ab-4d54-891a-ed0bb6b587a1"
+      "webhookId": "4502bb28-52d8-4ced-8686-204fc5d8958b"
     },
     {
       "parameters": {
@@ -43,7 +43,7 @@
           },
           "conditions": [
             {
-              "id": "b623a105-9b2d-44f5-b8c0-51629be34fb7",
+              "id": "9fb1a0ce-6db3-43a2-9244-b8fde03f272a",
               "leftValue": "={{ $json.message.text }}",
               "operator": {
                 "type": "string",
@@ -57,7 +57,7 @@
         },
         "options": {}
       },
-      "id": "5b3797f7-d795-4f75-a36b-bcf4f70760c8",
+      "id": "ac82654f-f8d1-4556-8147-bae7e2fdae51",
       "name": "Has text?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -74,7 +74,7 @@
           "systemMessage": "=Ти корисний бізнес-асистент у Telegram. Відповідай коротко, мовою користувача. Для курсів валют ЗАВЖДИ використовуй інструмент NBU exchange rate, для обчислень — Calculator, для фактів — Wikipedia. Не вигадуй цифр. Сьогодні: {{ $now.toFormat('yyyy-MM-dd') }}."
         }
       },
-      "id": "8d65484a-0641-4275-8f3d-c74c0bfcf463",
+      "id": "702e5832-a3d5-4957-b41d-c0d2483917c5",
       "name": "AI Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
@@ -85,12 +85,12 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-flash-latest",
+        "modelName": "models/gemini-flash-lite-latest",
         "options": {
           "temperature": 0.3
         }
       },
-      "id": "22ddd6a7-3a70-45be-af70-2ffc8870b8bb",
+      "id": "523088ea-c8ea-44c7-8b6a-3d597dcc16e4",
       "name": "Gemini Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
@@ -105,7 +105,7 @@
         "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
         "contextWindowLength": 10
       },
-      "id": "d371e710-b4f0-4de2-a8f9-b7d35c3e6055",
+      "id": "a34e50dc-937f-42c2-83e4-243d18a55ed1",
       "name": "Chat Memory",
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
@@ -120,7 +120,7 @@
         "url": "=https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json&valcode={{ $fromAI('currency', 'ISO 4217 код валюти, наприклад USD або EUR', 'string') }}",
         "options": {}
       },
-      "id": "540837c7-47ba-4eff-8c6b-bc3b73b7d88e",
+      "id": "977edc3e-1571-445b-a254-c2bef074fdf9",
       "name": "NBU exchange rate",
       "type": "n8n-nodes-base.httpRequestTool",
       "typeVersion": 4.2,
@@ -131,7 +131,7 @@
     },
     {
       "parameters": {},
-      "id": "0007edaa-8075-4c0f-9e34-93d26eec4280",
+      "id": "067ac01b-8dec-4927-af30-ae06f49aa7be",
       "name": "Calculator",
       "type": "@n8n/n8n-nodes-langchain.toolCalculator",
       "typeVersion": 1,
@@ -142,7 +142,7 @@
     },
     {
       "parameters": {},
-      "id": "2794eeaf-70b4-4945-b714-7d83b625ced7",
+      "id": "dc66ae7d-a2bb-438c-9680-645f22effbfb",
       "name": "Wikipedia",
       "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
       "typeVersion": 1,
@@ -159,7 +159,7 @@
           "appendAttribution": false
         }
       },
-      "id": "8caa3f0f-5f52-4291-9446-b11a1613faeb",
+      "id": "12dfd936-9f95-417e-9be9-e54620b34e4b",
       "name": "Reply",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,

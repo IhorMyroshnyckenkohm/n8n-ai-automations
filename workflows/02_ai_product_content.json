@@ -7,8 +7,8 @@
         "height": 260,
         "width": 600
       },
-      "id": "b59d4b11-99f5-4f60-900b-74b2ad366701",
-      "name": "Note 2224ca",
+      "id": "503704fb-bc93-4f31-8092-8f7ad0de43b3",
+      "name": "Note 68dd5a",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -18,7 +18,7 @@
     },
     {
       "parameters": {},
-      "id": "fbb6f653-d645-44d2-9f59-483eef501301",
+      "id": "29615ecb-c33b-43bc-af49-5ea0faa20ca5",
       "name": "Run manually",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -37,7 +37,7 @@
           ]
         }
       },
-      "id": "105dac78-2a8f-4ea6-9368-4feab3211fdb",
+      "id": "465953d3-ea89-4b8f-a6bc-386036d1cd30",
       "name": "Every day 09:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -51,25 +51,25 @@
         "assignments": {
           "assignments": [
             {
-              "id": "95fdbd81-5177-428f-8834-6babf329941e",
+              "id": "fd38d44f-2997-4896-a879-752f49280fef",
               "name": "sheet_url",
               "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID",
               "type": "string"
             },
             {
-              "id": "e291141b-2962-4d58-b19d-87db156c39c6",
+              "id": "b08187e0-bee9-42c0-8ae8-05145794f294",
               "name": "telegram_chat_id",
               "value": "YOUR_CHAT_ID",
               "type": "string"
             },
             {
-              "id": "494c3160-ad91-49dd-b1cd-8ceb660be1c4",
+              "id": "d58455fc-baaf-468d-8a13-e7735c58b1a7",
               "name": "brand",
               "value": "Your Store",
               "type": "string"
             },
             {
-              "id": "343956b8-cd7c-4e17-b224-39c6d0001ebc",
+              "id": "a59e8aaa-3bc3-447e-b0a8-950d4d97137b",
               "name": "max_products",
               "value": "20",
               "type": "number"
@@ -78,7 +78,7 @@
         },
         "options": {}
       },
-      "id": "7fa39ba4-07b8-4369-bd06-1eff79a69f43",
+      "id": "e4ffd92b-148f-4e38-9a03-b14f85e7c273",
       "name": "Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -109,7 +109,7 @@
         },
         "options": {}
       },
-      "id": "ed90fa65-3c6d-4b1f-94ad-b155f2501cab",
+      "id": "920fd9a1-57b2-4d50-8751-00526d6773ab",
       "name": "Get new products",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -123,7 +123,7 @@
       "parameters": {
         "jsCode": "// захист від випадкового запуску на тисячі товарів — обробляємо не більше max_products за раз\nconst max = Number($('Config').first().json.max_products) || 20;\nreturn $input.all().filter(i => i.json.sku).slice(0, max);"
       },
-      "id": "c5be741c-4a7f-4c59-b6a4-506a6228a3e9",
+      "id": "dca2c41f-c6d6-4f28-be80-598633e3e6fc",
       "name": "Limit batch",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -135,7 +135,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "googlePalmApi",
         "sendBody": true,
@@ -150,7 +150,7 @@
           }
         }
       },
-      "id": "82e0cf1c-ebc8-4d42-a280-fc14251595d4",
+      "id": "e4454502-80c8-400a-95e8-544407720f34",
       "name": "Gemini: write content",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -166,7 +166,7 @@
       "parameters": {
         "jsCode": "// Gemini повертає текст; дістаємо з нього JSON навіть якщо модель обгорнула його в ```json\nfunction parseAi(resp) {\n  const parts = resp?.candidates?.[0]?.content?.parts || [];\n  const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();\n  const clean = text.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  const start = clean.indexOf('{');\n  const end = clean.lastIndexOf('}');\n  if (start === -1 || end === -1) throw new Error('No JSON in model response');\n  return JSON.parse(clean.slice(start, end + 1));\n}\n\nconst source = $('Limit batch').all();\nreturn $input.all().map((item, i) => {\n  const p = source[i].json;\n  try {\n    const ai = parseAi(item.json);\n    return { json: {\n      sku: p.sku,\n      title: ai.title,\n      description: ai.description,\n      meta_description: String(ai.meta_description || '').slice(0, 160),\n      json_ld: JSON.stringify(ai.json_ld),\n      status: 'done',\n      error: '',\n    }};\n  } catch (e) {\n    return { json: { sku: p.sku, status: 'error', error: e.message } };\n  }\n});"
       },
-      "id": "d8ba88e7-551f-4ff4-b281-f0faf0f309e0",
+      "id": "438b5c72-deb1-4e43-9c46-251a12f0c846",
       "name": "Parse AI response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -198,7 +198,7 @@
         },
         "options": {}
       },
-      "id": "d1dccd25-a71b-47ed-8e8a-721183259e67",
+      "id": "837723ca-7a88-4faa-9682-d662891a4123",
       "name": "Update products",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -211,7 +211,7 @@
       "parameters": {
         "jsCode": "const rows = $('Parse AI response').all().map(i => i.json);\nconst done = rows.filter(r => r.status === 'done').length;\nconst failed = rows.filter(r => r.status === 'error');\nlet text = `🛍 Контент для товарів згенеровано\\n✅ Готово: ${done}\\n❌ Помилки: ${failed.length}`;\nif (failed.length) text += '\\n\\n' + failed.map(f => `• ${f.sku}: ${f.error}`).join('\\n');\nreturn [{ json: { text } }];"
       },
-      "id": "f7a01578-ee56-4a60-8f9c-f7ea09a5fc5e",
+      "id": "f702a3a8-3f44-4e84-8f32-919ad2d3e97e",
       "name": "Build report",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -228,7 +228,7 @@
           "appendAttribution": false
         }
       },
-      "id": "17b48c98-191c-4c58-a8e5-dd2b2ca9bdb8",
+      "id": "56a16c4e-9235-4e27-8f68-07880e41daf3",
       "name": "Send report",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,

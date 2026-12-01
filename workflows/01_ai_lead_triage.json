@@ -7,8 +7,8 @@
         "height": 240,
         "width": 560
       },
-      "id": "58c5837b-5a24-4673-870b-266da9a240d5",
-      "name": "Note ffd234",
+      "id": "796f166b-9541-4394-9366-6195c3c6f470",
+      "name": "Note 6d9b87",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -23,7 +23,7 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "a17a1cf6-89b7-43f8-8fa7-7ad519e8a88c",
+      "id": "ddfe4d09-4709-4839-904c-0f1c5a1a58bc",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -31,26 +31,26 @@
         0,
         0
       ],
-      "webhookId": "a1f4c645-f98a-47f3-915e-37724dcc3fe9"
+      "webhookId": "a4d4e6e1-378a-4a5e-a27f-6fa50b47306e"
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "4278c83c-6841-43b3-b288-e1aa965883f2",
+              "id": "65a27310-f592-45c2-811f-28e4c55a57b9",
               "name": "sheet_url",
               "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID",
               "type": "string"
             },
             {
-              "id": "e85514ae-de9f-4394-9f30-c087667a3100",
+              "id": "83072740-88ac-49a0-8934-8a02a95a8028",
               "name": "telegram_chat_id",
               "value": "YOUR_CHAT_ID",
               "type": "string"
             },
             {
-              "id": "f51b76b9-ce3c-4fdf-8ce5-da2d5dc805f8",
+              "id": "06e8c904-87db-43ce-8981-8bcc2ab61917",
               "name": "company",
               "value": "Your Company",
               "type": "string"
@@ -60,7 +60,7 @@
         "options": {},
         "includeOtherFields": true
       },
-      "id": "5adde548-844c-4d2a-adfc-bda85bd4cede",
+      "id": "fff6622d-5a34-49d9-bd55-e3cf734fa95e",
       "name": "Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -73,7 +73,7 @@
       "parameters": {
         "jsCode": "const b = $input.first().json.body || {};\nconst errors = [];\nconst message = String(b.message || '').trim();\nif (message.length < 3) errors.push('message is required');\nif (b.email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(b.email)) errors.push('email is invalid');\n\nreturn [{ json: {\n  valid: errors.length === 0,\n  errors,\n  name: String(b.name || '').slice(0, 200),\n  email: String(b.email || '').slice(0, 200),\n  phone: String(b.phone || '').slice(0, 50),\n  source: String(b.source || 'website').slice(0, 100),\n  message: message.slice(0, 4000),\n  received_at: new Date().toISOString(),\n}}];"
       },
-      "id": "ca500f6a-6606-4ec1-8d39-4572a05a94db",
+      "id": "1c491c07-1226-4dfb-ac68-a26aad8cb71e",
       "name": "Validate input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -92,7 +92,7 @@
           },
           "conditions": [
             {
-              "id": "5884e7f6-6d96-464d-b992-765531250e9d",
+              "id": "e49ab220-55d4-4bb9-978e-23d0a0985ad0",
               "leftValue": "={{ $json.valid }}",
               "operator": {
                 "type": "boolean",
@@ -106,7 +106,7 @@
         },
         "options": {}
       },
-      "id": "54927627-87ba-4415-8e38-ec566246ae35",
+      "id": "a3b1a1c1-7d5f-4ca5-b1cf-ac6039134543",
       "name": "Is valid?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -123,7 +123,7 @@
           "responseCode": 400
         }
       },
-      "id": "429a9b63-6d6c-4294-853c-81caf6c95928",
+      "id": "45996b35-4fbd-4574-8a9a-a02046942ac3",
       "name": "Respond 400",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -135,7 +135,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "googlePalmApi",
         "sendBody": true,
@@ -143,7 +143,7 @@
         "jsonBody": "={{ JSON.stringify({\n  generationConfig: { temperature: 0.2, maxOutputTokens: 4096, responseMimeType: 'application/json' },\n  systemInstruction: { parts: [{ text: 'Ти асистент відділу продажів компанії ' + $('Config').first().json.company + '. Аналізуєш вхідні заявки. Відповідай ЛИШЕ валідним JSON без пояснень за схемою: {\"category\":\"sales|support|partnership|spam\",\"priority\":\"high|medium|low\",\"language\":\"uk|en|ro|other\",\"summary\":\"1 речення українською\",\"reply_draft\":\"ввічлива чернетка відповіді клієнту мовою клієнта, до 600 символів\"}. high = готовий купити / скарга / великий обсяг.' }] },\n  contents: [{ role: 'user', parts: [{ text: 'Ім\\'я: ' + $json.name + '\\nEmail: ' + $json.email + '\\nДжерело: ' + $json.source + '\\nПовідомлення:\\n' + $json.message }] }]\n}) }}",
         "options": {}
       },
-      "id": "382ea1bf-a752-4183-8668-ae5e3c2d608a",
+      "id": "f754c6f6-2f3f-4ddb-8677-3dabcb6d11f3",
       "name": "Gemini: classify lead",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -159,7 +159,7 @@
       "parameters": {
         "jsCode": "// Gemini повертає текст; дістаємо з нього JSON навіть якщо модель обгорнула його в ```json\nfunction parseAi(resp) {\n  const parts = resp?.candidates?.[0]?.content?.parts || [];\n  const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();\n  const clean = text.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  const start = clean.indexOf('{');\n  const end = clean.lastIndexOf('}');\n  if (start === -1 || end === -1) throw new Error('No JSON in model response');\n  return JSON.parse(clean.slice(start, end + 1));\n}\n\nconst lead = $('Validate input').first().json;\nlet ai;\ntry {\n  ai = parseAi($input.first().json);\n} catch (e) {\n  // модель відповіла не JSON — не губимо заявку, а позначаємо для ручної перевірки\n  ai = { category: 'unknown', priority: 'high', language: 'other', summary: 'AI parse error: ' + e.message, reply_draft: '' };\n}\nreturn [{ json: {\n  received_at: lead.received_at,\n  name: lead.name,\n  email: lead.email,\n  phone: lead.phone,\n  source: lead.source,\n  category: ai.category,\n  priority: ai.priority,\n  language: ai.language,\n  summary: ai.summary,\n  reply_draft: ai.reply_draft,\n  message: lead.message,\n}}];"
       },
-      "id": "b2ef50d5-1a87-4a64-bb92-2bbaee58a4d3",
+      "id": "68980dc5-790c-41e5-aa97-1132c758557f",
       "name": "Parse AI response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -178,7 +178,7 @@
           },
           "conditions": [
             {
-              "id": "62c939eb-5754-4ba4-88a7-37e94b784159",
+              "id": "baaa00f9-54ae-4ccd-a25c-49f07f2f6810",
               "leftValue": "={{ $json.category }}",
               "operator": {
                 "type": "string",
@@ -191,7 +191,7 @@
         },
         "options": {}
       },
-      "id": "18f6f3ff-3960-4a32-9955-ce838d8891f4",
+      "id": "68731382-0b55-4993-a4ca-fe5384c03fed",
       "name": "Is spam?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -208,7 +208,7 @@
           "responseCode": 200
         }
       },
-      "id": "36aa6af8-8cd6-4222-99f3-7c3014c362a1",
+      "id": "a3d8ab17-156c-4fc1-9d28-8e19b07ac27e",
       "name": "Respond spam",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -238,7 +238,7 @@
         },
         "options": {}
       },
-      "id": "0b67ffab-3609-426e-ac5c-65a83efd71ad",
+      "id": "35d2dcb1-bb8c-4853-b5c3-8e61ac1bf0a8",
       "name": "Save to Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -255,7 +255,7 @@
           "responseCode": 200
         }
       },
-      "id": "e2662aa6-8b7b-4161-be38-326c1e3ba0fa",
+      "id": "0f4962e8-b9ed-47d4-b252-e5aa2727d84a",
       "name": "Respond OK",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -274,7 +274,7 @@
           },
           "conditions": [
             {
-              "id": "675ba656-712a-4983-89cb-0f17af9b2abe",
+              "id": "c25758b6-15cf-411f-ba28-5429dd51608e",
               "leftValue": "={{ $('Parse AI response').first().json.priority }}",
               "operator": {
                 "type": "string",
@@ -287,7 +287,7 @@
         },
         "options": {}
       },
-      "id": "e7bfc90a-967d-42e7-8f00-9bd632061975",
+      "id": "77d62953-1c83-4a41-b33a-ad3da18f2197",
       "name": "High priority?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -304,7 +304,7 @@
           "appendAttribution": false
         }
       },
-      "id": "0f963575-2d8c-4804-8bd1-3f907b67e963",
+      "id": "3d74af25-f7f8-4eb6-9d0e-8c804474855f",
       "name": "Notify manager",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
