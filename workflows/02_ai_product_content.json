@@ -1,14 +1,14 @@
 {
-  "name": "AI Product Content — Sheets → Claude → SEO-опис + JSON-LD",
+  "name": "AI Product Content — Sheets → Gemini → SEO-опис + JSON-LD",
   "nodes": [
     {
       "parameters": {
-        "content": "## 2. AI-генерація контенту для інтернет-магазину\nБере з Google Sheets товари зі статусом `new` → Claude пише SEO-назву, опис, meta description і Schema.org JSON-LD → записує назад у таблицю зі статусом `done` → звіт у Telegram.\n\nКолонки аркуша **Products**: `sku, name, category, features, status, title, description, meta_description, json_ld, error`",
+        "content": "## 2. AI-генерація контенту для інтернет-магазину\nБере з Google Sheets товари зі статусом `new` → Gemini пише SEO-назву, опис, meta description і Schema.org JSON-LD → записує назад у таблицю зі статусом `done` → звіт у Telegram.\n\nКолонки аркуша **Products**: `sku, name, category, features, status, title, description, meta_description, json_ld, error`",
         "height": 260,
         "width": 600
       },
-      "id": "1e1dac5a-11d1-4171-8ec3-b30acbff75ee",
-      "name": "Note 1e0450",
+      "id": "b59d4b11-99f5-4f60-900b-74b2ad366701",
+      "name": "Note 2224ca",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -18,7 +18,7 @@
     },
     {
       "parameters": {},
-      "id": "241f46c1-b583-4166-9f34-66f7ae36e9d5",
+      "id": "fbb6f653-d645-44d2-9f59-483eef501301",
       "name": "Run manually",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -37,7 +37,7 @@
           ]
         }
       },
-      "id": "c229873a-ccf4-496b-9899-10dd9e16e6b9",
+      "id": "105dac78-2a8f-4ea6-9368-4feab3211fdb",
       "name": "Every day 09:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -51,25 +51,25 @@
         "assignments": {
           "assignments": [
             {
-              "id": "eca0d0c9-26c4-4e1c-84bf-14748bccf92e",
+              "id": "95fdbd81-5177-428f-8834-6babf329941e",
               "name": "sheet_url",
               "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID",
               "type": "string"
             },
             {
-              "id": "bdba4cd5-a1ad-494c-93d6-dd89b4f3973a",
+              "id": "e291141b-2962-4d58-b19d-87db156c39c6",
               "name": "telegram_chat_id",
               "value": "YOUR_CHAT_ID",
               "type": "string"
             },
             {
-              "id": "28394b98-49cf-42db-a2a2-3c5c7c77b910",
+              "id": "494c3160-ad91-49dd-b1cd-8ceb660be1c4",
               "name": "brand",
               "value": "Your Store",
               "type": "string"
             },
             {
-              "id": "47549412-c330-4766-babc-bd4cf45a0730",
+              "id": "343956b8-cd7c-4e17-b224-39c6d0001ebc",
               "name": "max_products",
               "value": "20",
               "type": "number"
@@ -78,7 +78,7 @@
         },
         "options": {}
       },
-      "id": "1a9b7751-9b0c-4ec5-9be5-2aa392bff925",
+      "id": "7fa39ba4-07b8-4369-bd06-1eff79a69f43",
       "name": "Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -109,7 +109,7 @@
         },
         "options": {}
       },
-      "id": "71750938-645e-451e-848e-929be77a505a",
+      "id": "ed90fa65-3c6d-4b1f-94ad-b155f2501cab",
       "name": "Get new products",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -123,7 +123,7 @@
       "parameters": {
         "jsCode": "// захист від випадкового запуску на тисячі товарів — обробляємо не більше max_products за раз\nconst max = Number($('Config').first().json.max_products) || 20;\nreturn $input.all().filter(i => i.json.sku).slice(0, max);"
       },
-      "id": "fe449a72-bfbf-49fd-b28c-dc597fcd71eb",
+      "id": "c5be741c-4a7f-4c59-b6a4-506a6228a3e9",
       "name": "Limit batch",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -135,32 +135,23 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "anthropic-version",
-              "value": "2023-06-01"
-            }
-          ]
-        },
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  model: 'claude-haiku-5-5',\n  max_tokens: 1500,\n  temperature: 0.6,\n  system: 'Ти досвідчений e-commerce копірайтер магазину ' + $('Config').first().json.brand + '. Пишеш українською, без води й вигаданих характеристик — тільки на основі наданих даних. Відповідай ЛИШЕ валідним JSON: {\"title\":\"SEO-назва до 70 символів\",\"description\":\"опис 600-900 символів у HTML (<p>, <ul><li>)\",\"meta_description\":\"до 160 символів\",\"json_ld\":{Schema.org Product: @context, @type, name, sku, category, description, brand}}',\n  messages: [{ role: 'user', content: 'SKU: ' + $json.sku + '\\nНазва: ' + $json.name + '\\nКатегорія: ' + $json.category + '\\nХарактеристики: ' + $json.features }]\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  generationConfig: { temperature: 0.6, maxOutputTokens: 8192, responseMimeType: 'application/json' },\n  systemInstruction: { parts: [{ text: 'Ти досвідчений e-commerce копірайтер магазину ' + $('Config').first().json.brand + '. Пишеш українською, без води й вигаданих характеристик — тільки на основі наданих даних. Відповідай ЛИШЕ валідним JSON: {\"title\":\"SEO-назва до 70 символів\",\"description\":\"опис 600-900 символів у HTML (<p>, <ul><li>)\",\"meta_description\":\"до 160 символів\",\"json_ld\":{Schema.org Product: @context, @type, name, sku, category, description, brand}}' }] },\n  contents: [{ role: 'user', parts: [{ text: 'SKU: ' + $json.sku + '\\nНазва: ' + $json.name + '\\nКатегорія: ' + $json.category + '\\nХарактеристики: ' + $json.features }] }]\n}) }}",
         "options": {
           "batching": {
             "batch": {
               "batchSize": 1,
-              "batchInterval": 1500
+              "batchInterval": 4500
             }
           }
         }
       },
-      "id": "c9f67c3c-4b94-4035-bca4-0a48ad607e5a",
-      "name": "Claude: write content",
+      "id": "82e0cf1c-ebc8-4d42-a280-fc14251595d4",
+      "name": "Gemini: write content",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -169,13 +160,13 @@
       ],
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 3000
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
-        "jsCode": "// Claude повертає текст; дістаємо з нього JSON навіть якщо модель обгорнула його в ```json\nfunction parseAi(resp) {\n  const text = (resp?.content || []).map(c => c.text || '').join('').trim();\n  const clean = text.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  const start = clean.indexOf('{');\n  const end = clean.lastIndexOf('}');\n  if (start === -1 || end === -1) throw new Error('No JSON in model response');\n  return JSON.parse(clean.slice(start, end + 1));\n}\n\nconst source = $('Limit batch').all();\nreturn $input.all().map((item, i) => {\n  const p = source[i].json;\n  try {\n    const ai = parseAi(item.json);\n    return { json: {\n      sku: p.sku,\n      title: ai.title,\n      description: ai.description,\n      meta_description: String(ai.meta_description || '').slice(0, 160),\n      json_ld: JSON.stringify(ai.json_ld),\n      status: 'done',\n      error: '',\n    }};\n  } catch (e) {\n    return { json: { sku: p.sku, status: 'error', error: e.message } };\n  }\n});"
+        "jsCode": "// Gemini повертає текст; дістаємо з нього JSON навіть якщо модель обгорнула його в ```json\nfunction parseAi(resp) {\n  const parts = resp?.candidates?.[0]?.content?.parts || [];\n  const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();\n  const clean = text.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  const start = clean.indexOf('{');\n  const end = clean.lastIndexOf('}');\n  if (start === -1 || end === -1) throw new Error('No JSON in model response');\n  return JSON.parse(clean.slice(start, end + 1));\n}\n\nconst source = $('Limit batch').all();\nreturn $input.all().map((item, i) => {\n  const p = source[i].json;\n  try {\n    const ai = parseAi(item.json);\n    return { json: {\n      sku: p.sku,\n      title: ai.title,\n      description: ai.description,\n      meta_description: String(ai.meta_description || '').slice(0, 160),\n      json_ld: JSON.stringify(ai.json_ld),\n      status: 'done',\n      error: '',\n    }};\n  } catch (e) {\n    return { json: { sku: p.sku, status: 'error', error: e.message } };\n  }\n});"
       },
-      "id": "93258ce9-c1e0-4757-b19c-5ee08df17bc4",
+      "id": "d8ba88e7-551f-4ff4-b281-f0faf0f309e0",
       "name": "Parse AI response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -207,7 +198,7 @@
         },
         "options": {}
       },
-      "id": "0f919712-8acd-464a-8795-3c1c68ff1674",
+      "id": "d1dccd25-a71b-47ed-8e8a-721183259e67",
       "name": "Update products",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -220,7 +211,7 @@
       "parameters": {
         "jsCode": "const rows = $('Parse AI response').all().map(i => i.json);\nconst done = rows.filter(r => r.status === 'done').length;\nconst failed = rows.filter(r => r.status === 'error');\nlet text = `🛍 Контент для товарів згенеровано\\n✅ Готово: ${done}\\n❌ Помилки: ${failed.length}`;\nif (failed.length) text += '\\n\\n' + failed.map(f => `• ${f.sku}: ${f.error}`).join('\\n');\nreturn [{ json: { text } }];"
       },
-      "id": "cb49e143-c5e9-44a3-8843-b3385cf1d763",
+      "id": "f7a01578-ee56-4a60-8f9c-f7ea09a5fc5e",
       "name": "Build report",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -237,7 +228,7 @@
           "appendAttribution": false
         }
       },
-      "id": "287b69d1-aab1-47ff-b40e-c90cc747eb5e",
+      "id": "17b48c98-191c-4c58-a8e5-dd2b2ca9bdb8",
       "name": "Send report",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -296,14 +287,14 @@
       "main": [
         [
           {
-            "node": "Claude: write content",
+            "node": "Gemini: write content",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Claude: write content": {
+    "Gemini: write content": {
       "main": [
         [
           {
