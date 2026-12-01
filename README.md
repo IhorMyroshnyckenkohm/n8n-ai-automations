@@ -16,6 +16,8 @@
 
 ## 1. AI Lead Triage — заявки з сайту
 
+![01_lead_triage](screenshots/01_lead_triage.png)
+
 ```
 Webhook → Config → Validate → [невалідно → 400]
                             → Claude: класифікація → Parse JSON → [спам → ignored]
@@ -35,9 +37,13 @@ curl -X POST https://<instance>.app.n8n.cloud/webhook/lead-intake \
 
 ## 2. AI Product Content — контент для інтернет-магазину
 
+![02_product_content](screenshots/02_product_content.png)
+
 Щодня о 09:00 (або вручну) бере з Google Sheets товари зі статусом `new`, генерує SEO-назву, HTML-опис, meta description і Schema.org `Product` JSON-LD, записує результат у ту саму таблицю та надсилає звіт у Telegram. Обмеження `max_products` захищає від випадкових витрат на API, а пауза між запитами — від rate limit. Шаблон таблиці: [`samples/products.csv`](samples/products.csv).
 
 ## 3. Telegram AI Agent
+
+![03_telegram_agent](screenshots/03_telegram_agent.png)
 
 AI-агент на Claude з пам'яттю (окремо для кожного `chat.id`). Сам вирішує, який інструмент викликати:
 - **NBU exchange rate** — офіційний курс валют через публічний API Нацбанку (параметр формує модель через `$fromAI`);
@@ -47,6 +53,8 @@ AI-агент на Claude з пам'яттю (окремо для кожного
 Приклад: *«Скільки буде 1250 євро в гривнях за курсом НБУ?»* → агент бере курс EUR, множить у калькуляторі та відповідає.
 
 ## 4. Error Monitor
+
+![04_error_monitor](screenshots/04_error_monitor.png)
 
 Підключається до будь-якого сценарію через *Settings → Error workflow*. Будь-яке падіння одразу приходить у Telegram, тож сценарій не зупиниться непомітно.
 
