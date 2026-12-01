@@ -2,7 +2,7 @@
 
 Ігор Мирошниченко · PHP/Laravel-розробник · [LinkedIn](https://www.linkedin.com/in/ihor-myr/) · [Telegram](https://t.me/IhorMyr)
 
-Набір production-ready сценаріїв n8n, у яких LLM (Claude API) вбудований у реальні бізнес-процеси: обробка заявок, генерація контенту для e-commerce, AI-агент з інструментами та моніторинг помилок.
+Набір production-ready сценаріїв n8n, у яких LLM (Google Gemini API) вбудований у реальні бізнес-процеси: обробка заявок, генерація контенту для e-commerce, AI-агент з інструментами та моніторинг помилок.
 Кожен сценарій має валідацію вхідних даних, обробку збоїв моделі (fallback замість падіння), повтори HTTP-запитів і окремий вузол `Config`, тож переноситься в інше середовище без правок логіки.
 
 | # | Сценарій | Що демонструє |
@@ -20,12 +20,12 @@
 
 ```
 Webhook → Config → Validate → [невалідно → 400]
-                            → Claude: класифікація → Parse JSON → [спам → ignored]
+                            → Gemini: класифікація → Parse JSON → [спам → ignored]
                                                                → Google Sheets → 200 OK
                                                                                → [high] → Telegram менеджеру
 ```
 
-Claude повертає JSON `{category, priority, language, summary, reply_draft}`. Якщо модель відповіла не JSON, заявка не губиться: вона позначається `priority: high` для ручної перевірки.
+Gemini повертає JSON (`responseMimeType: application/json`) `{category, priority, language, summary, reply_draft}`. Якщо модель відповіла не JSON, заявка не губиться: вона позначається `priority: high` для ручної перевірки.
 
 **Перевірка:**
 ```bash
@@ -45,7 +45,7 @@ curl -X POST https://<instance>.app.n8n.cloud/webhook/lead-intake \
 
 ![03_telegram_agent](screenshots/03_telegram_agent.png)
 
-AI-агент на Claude з пам'яттю (окремо для кожного `chat.id`). Сам вирішує, який інструмент викликати:
+AI-агент на Gemini з пам'яттю (окремо для кожного `chat.id`). Сам вирішує, який інструмент викликати:
 - **NBU exchange rate** — офіційний курс валют через публічний API Нацбанку (параметр формує модель через `$fromAI`);
 - **Calculator** — точні обчислення замість «вгадування» цифр;
 - **Wikipedia** — довідкові факти.
@@ -64,11 +64,10 @@ AI-агент на Claude з пам'яттю (окремо для кожного
 
 1. n8n → **Workflows → Import from File** → обрати JSON із папки `workflows/`.
 2. Креденшли:
-   - **Anthropic (сценарії 1–2):** Header Auth, Name: `x-api-key`, Value: API-ключ.
-   - **Anthropic (сценарій 3):** вбудований креденшл Anthropic.
+   - **Google Gemini (PaLM) API:** ключ з [aistudio.google.com](https://aistudio.google.com/apikey) (є безкоштовний ліміт). Один креденшл для всіх трьох сценаріїв.
    - **Google Sheets:** OAuth2 («Sign in with Google»).
    - **Telegram:** токен бота від @BotFather.
 3. Заповнити вузол **Config** (посилання на таблицю, `chat_id`, назва компанії).
 4. Аркуші таблиці: `Leads` (колонки з [`samples/leads.csv`](samples/leads.csv)) та `Products` (з [`samples/products.csv`](samples/products.csv)).
 
-**Стек:** n8n · Claude API (Anthropic) · LangChain Agent · Google Sheets API · Telegram Bot API · REST/JSON · JavaScript (Code nodes)
+**Стек:** n8n · Google Gemini API · LangChain Agent · Google Sheets API · Telegram Bot API · REST/JSON · JavaScript (Code nodes)
