@@ -1,0 +1,275 @@
+{
+  "name": "Telegram AI Agent — Claude + memory + tools",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 3. Telegram AI-агент з інструментами\nАгент на Claude з пам'яттю розмови (окремо для кожного чату) і трьома інструментами: курс валют НБУ (HTTP API), калькулятор, Wikipedia. Агент сам вирішує, який інструмент викликати.\n\n**Налаштування:** креденшли Telegram (токен від @BotFather) та Anthropic.",
+        "height": 220,
+        "width": 560
+      },
+      "id": "ff7cfc4c-a095-4943-bebf-862f809271eb",
+      "name": "Note 264942",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "0f6911cc-ff90-4f08-b737-21bdf2639002",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6afa6517-00a8-4048-8959-d1eacd520fcc"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "a88c9775-87c6-419a-8365-e6917beda612",
+              "leftValue": "={{ $json.message.text }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d8e9e3ad-aa7d-43fe-b801-b8b8d6820a98",
+      "name": "Has text?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=Ти корисний бізнес-асистент у Telegram. Відповідай коротко, мовою користувача. Для курсів валют ЗАВЖДИ використовуй інструмент NBU exchange rate, для обчислень — Calculator, для фактів — Wikipedia. Не вигадуй цифр. Сьогодні: {{ $now.toFormat('yyyy-MM-dd') }}."
+        }
+      },
+      "id": "e7da40b2-4636-4b9d-b639-96dab730d7ca",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        480,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 1024,
+          "temperature": 0.3
+        }
+      },
+      "id": "d9e19f98-2b8d-4e02-a8e2-510cf0f0a57a",
+      "name": "Claude Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        360,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "id": "fc633a44-8af4-46c0-af6e-b7e3887fb880",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        520,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Офіційний курс валюти до гривні від Національного банку України на сьогодні.",
+        "url": "=https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json&valcode={{ $fromAI('currency', 'ISO 4217 код валюти, наприклад USD або EUR', 'string') }}",
+        "options": {}
+      },
+      "id": "ddd3dda0-2eb7-45e7-acf7-60f3e11efed8",
+      "name": "NBU exchange rate",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "97fc40ec-5b13-42b6-9283-28ce49a271df",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        840,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b30a4040-a2a8-4816-961a-7512fc46cd43",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "fca90cc2-4f4f-407b-9332-2a67f8119518",
+      "name": "Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -20
+      ]
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Has text?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has text?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NBU exchange rate": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

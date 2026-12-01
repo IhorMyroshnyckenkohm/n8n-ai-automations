@@ -1,0 +1,454 @@
+{
+  "name": "AI Lead Triage — заявки з сайту → Claude → Sheets + Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. AI-обробка заявок із сайту\nВебхук приймає заявку → валідація → Claude класифікує її (продаж / підтримка / партнерство / спам), визначає пріоритет і пише чернетку відповіді → рядок у Google Sheets → термінові заявки летять менеджеру в Telegram.\n\n**Налаштування:** заповни вузол **Config**, підключи креденшли Anthropic (Header Auth `x-api-key`), Google Sheets і Telegram.",
+        "height": 240,
+        "width": 560
+      },
+      "id": "9c1d4697-05bc-4982-8a19-0243e7d8333d",
+      "name": "Note eecdd6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "69af10dc-6a6f-425b-ab80-22d6d1245abe",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c39eeef9-55af-4427-8466-8d33e6365cc6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e879ff47-9d21-44aa-af08-d32b086e9a42",
+              "name": "sheet_url",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "0b18ef3c-2743-44e3-a005-a663152a245e",
+              "name": "telegram_chat_id",
+              "value": "YOUR_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "3dbda877-115f-48aa-b504-a2a2ad0aca3c",
+              "name": "company",
+              "value": "Your Company",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "32a06945-8906-4b98-9a88-b3f952ee6225",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst errors = [];\nconst message = String(b.message || '').trim();\nif (message.length < 3) errors.push('message is required');\nif (b.email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(b.email)) errors.push('email is invalid');\n\nreturn [{ json: {\n  valid: errors.length === 0,\n  errors,\n  name: String(b.name || '').slice(0, 200),\n  email: String(b.email || '').slice(0, 200),\n  phone: String(b.phone || '').slice(0, 50),\n  source: String(b.source || 'website').slice(0, 100),\n  message: message.slice(0, 4000),\n  received_at: new Date().toISOString(),\n}}];"
+      },
+      "id": "f09d1eea-7d64-4fc1-9c0d-7bb484816b17",
+      "name": "Validate input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "bacdeda0-a8ba-4b51-bcea-3220e5685150",
+              "leftValue": "={{ $json.valid }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00333345-718d-42d3-9007-2fc8ab0541e1",
+      "name": "Is valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, errors: $json.errors }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "d3bb422b-a042-4fc2-a622-43ed3989325b",
+      "name": "Respond 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'claude-haiku-5-5',\n  max_tokens: 800,\n  temperature: 0.2,\n  system: 'Ти асистент відділу продажів компанії ' + $('Config').first().json.company + '. Аналізуєш вхідні заявки. Відповідай ЛИШЕ валідним JSON без пояснень за схемою: {\"category\":\"sales|support|partnership|spam\",\"priority\":\"high|medium|low\",\"language\":\"uk|en|ro|other\",\"summary\":\"1 речення українською\",\"reply_draft\":\"ввічлива чернетка відповіді клієнту мовою клієнта, до 600 символів\"}. high = готовий купити / скарга / великий обсяг.',\n  messages: [{ role: 'user', content: 'Ім\\'я: ' + $json.name + '\\nEmail: ' + $json.email + '\\nДжерело: ' + $json.source + '\\nПовідомлення:\\n' + $json.message }]\n}) }}",
+        "options": {}
+      },
+      "id": "e6208d13-fb63-4802-a8f4-02acf1da4e4b",
+      "name": "Claude: classify lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -20
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude повертає текст; дістаємо з нього JSON навіть якщо модель обгорнула його в ```json\nfunction parseAi(resp) {\n  const text = (resp?.content || []).map(c => c.text || '').join('').trim();\n  const clean = text.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  const start = clean.indexOf('{');\n  const end = clean.lastIndexOf('}');\n  if (start === -1 || end === -1) throw new Error('No JSON in model response');\n  return JSON.parse(clean.slice(start, end + 1));\n}\n\nconst lead = $('Validate input').first().json;\nlet ai;\ntry {\n  ai = parseAi($input.first().json);\n} catch (e) {\n  // модель відповіла не JSON — не губимо заявку, а позначаємо для ручної перевірки\n  ai = { category: 'unknown', priority: 'high', language: 'other', summary: 'AI parse error: ' + e.message, reply_draft: '' };\n}\nreturn [{ json: {\n  received_at: lead.received_at,\n  name: lead.name,\n  email: lead.email,\n  phone: lead.phone,\n  source: lead.source,\n  category: ai.category,\n  priority: ai.priority,\n  language: ai.language,\n  summary: ai.summary,\n  reply_draft: ai.reply_draft,\n  message: lead.message,\n}}];"
+      },
+      "id": "4e485396-1862-407b-80db-f3923265aeed",
+      "name": "Parse AI response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "fc22c38b-2c48-4a0b-8824-08f9c0d62cd5",
+              "leftValue": "={{ $json.category }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "spam"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ea2a68e8-6f07-4731-8ffd-857828199d5c",
+      "name": "Is spam?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, status: 'ignored' }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "88e6bc89-8236-4edc-94de-0214773849d4",
+      "name": "Respond spam",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Config').first().json.sheet_url }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "0891d26e-4622-4cbe-8ffc-1440333dcedf",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1540,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, category: $('Parse AI response').first().json.category, priority: $('Parse AI response').first().json.priority }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "e5df2910-debd-4595-91bd-39e1af77b02f",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "3523ced0-5aec-4b61-9800-97c20d4970aa",
+              "leftValue": "={{ $('Parse AI response').first().json.priority }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "high"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9f958a46-c8c0-48f1-b4dd-a94e59c04d29",
+      "name": "High priority?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.telegram_chat_id }}",
+        "text": "={{ '🔥 Термінова заявка (' + $('Parse AI response').first().json.category + ')\\n\\n' + '👤 ' + $('Parse AI response').first().json.name + ' · ' + $('Parse AI response').first().json.email + '\\n' + '📝 ' + $('Parse AI response').first().json.summary + '\\n\\n' + '✉️ Чернетка відповіді:\\n' + $('Parse AI response').first().json.reply_draft }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c53eddfe-0852-4ddd-a745-d292d143edb6",
+      "name": "Notify manager",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        20
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Validate input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "node": "Is valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: classify lead": {
+      "main": [
+        [
+          {
+            "node": "Parse AI response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI response": {
+      "main": [
+        [
+          {
+            "node": "Is spam?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "High priority?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is valid?": {
+      "main": [
+        [
+          {
+            "node": "Claude: classify lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is spam?": {
+      "main": [
+        [
+          {
+            "node": "Respond spam",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High priority?": {
+      "main": [
+        [
+          {
+            "node": "Notify manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

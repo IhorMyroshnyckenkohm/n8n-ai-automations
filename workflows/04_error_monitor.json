@@ -1,0 +1,93 @@
+{
+  "name": "Error Monitor — алерти про падіння сценаріїв у Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 4. Моніторинг помилок\nЛовить падіння будь-якого сценарію і шле алерт у Telegram з назвою, вузлом, текстом помилки та посиланням на виконання.\n\n**Підключення:** у кожному робочому сценарії → Settings → Error workflow → обрати цей.",
+        "height": 200,
+        "width": 520
+      },
+      "id": "d783958c-ca48-48b9-b8b8-30a4f269da11",
+      "name": "Note f96d0b",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1b0ce32c-ac0f-4e20-a20c-8abe09a38146",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nconst wf = e.workflow?.name || 'unknown workflow';\nconst node = e.execution?.lastNodeExecuted || '—';\nconst msg = e.execution?.error?.message || 'no message';\nconst url = e.execution?.url || '';\nreturn [{ json: { text: `🚨 Помилка в сценарії «${wf}»\\nВузол: ${node}\\nПомилка: ${msg}\\n${url}` } }];"
+      },
+      "id": "a97734b3-3d94-406f-b657-813b4b08cbaf",
+      "name": "Format alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_CHAT_ID",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f7013c0f-5ba4-4974-9923-83988b72a797",
+      "name": "Alert to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format alert": {
+      "main": [
+        [
+          {
+            "node": "Alert to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
