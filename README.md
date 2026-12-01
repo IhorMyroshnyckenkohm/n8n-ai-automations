@@ -2,6 +2,8 @@
 
 Ігор Мирошниченко · PHP/Laravel-розробник · [LinkedIn](https://www.linkedin.com/in/ihor-myr/) · [Telegram](https://t.me/IhorMyr)
 
+**▶ Живе демо:** [ihormyroshnyckenkohm.github.io/n8n-ai-automations](https://ihormyroshnyckenkohm.github.io/n8n-ai-automations/) — надішліть заявку і подивіться, як AI її класифікує.
+
 Набір production-ready сценаріїв n8n, у яких LLM (Google Gemini API) вбудований у реальні бізнес-процеси: обробка заявок, генерація контенту для e-commerce, AI-агент з інструментами та моніторинг помилок.
 Кожен сценарій має валідацію вхідних даних, обробку збоїв моделі (fallback замість падіння), повтори HTTP-запитів і окремий вузол `Config`, тож переноситься в інше середовище без правок логіки.
 
