@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>n8n AI demos</title>
+<title>Ігор Мирошниченко — n8n + AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -23,14 +23,14 @@ a{color:inherit}
 .band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}
 .alt{background:var(--alt)}
 .wrap{max-width:1240px;margin:0 auto}
-h1{font:800 clamp(36px,5.4vw,56px)/1.03 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;max-width:18ch}
+h1{font:800 clamp(36px,5.4vw,56px)/1.03 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;max-width:22ch}
 h2{font:800 clamp(28px,3.6vw,40px)/1.05 "Sofia Sans Condensed",sans-serif;letter-spacing:-.01em;margin:0 0 10px}
 h3{font:800 22px/1.1 "Sofia Sans Condensed",sans-serif;margin:0 0 8px}
 .lead{color:var(--mute);max-width:60ch;margin:0;font-size:17px}
-.hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);align-items:end}
-.steps3{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
-.steps3 li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--alt);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.steps3 li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 22px/1 "Sofia Sans Condensed",sans-serif}
+.me{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.me img{width:72px;height:72px;border-radius:50%;object-fit:cover}
+.me b{display:block;font-size:18px}
+.me span{color:var(--mute);font-size:15px}
 .nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .nav a{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:99px;text-decoration:none;font-weight:600}
 .nav a:hover{border-color:var(--acc)}
@@ -101,41 +101,39 @@ details summary{cursor:pointer;font-weight:600;margin:10px 0 6px}
 .tg .time{text-align:right;font-size:12px;color:var(--mute);margin-top:4px}
 .tg small{display:block;color:var(--mute);margin-top:10px;font-size:13px}
 footer{color:var(--mute);font-size:14px}
-@media(max-width:900px){.hero,.sec{grid-template-columns:minmax(0,1fr)}.sec .live{order:-1}}
+@media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}.sec .live{order:-1}}
 @media(max-width:640px){.console{grid-template-columns:minmax(0,1fr)}.dot{width:40px;height:40px;font-size:15px}.route::before,.fill{top:18px}.st{font-size:11px}.chat{height:480px}}
 @media(prefers-reduced-motion:reduce){.fill,.dot{transition:none}}
 </style>
 </head>
 <body>
 
-<header class="band"><div class="wrap hero">
-  <div>
-    <h1>Чотири AI-автоматизації на n8n. Спробуйте самі</h1>
-    <p class="lead">Кожен блок нижче підключений до живого сценарію n8n з Google Gemini. Нічого не треба встановлювати чи реєструвати: оберіть приклад, натисніть кнопку і подивіться результат.</p>
-    <nav class="nav" aria-label="Розділи">
-      <a href="#leads">1. Заявки з сайту</a><a href="#content">2. Опис товару</a><a href="#agent">3. AI-агент</a><a href="#errors">4. Моніторинг</a>
-    </nav>
+<header class="band"><div class="wrap">
+  <div class="me">
+    <img src="data:image/jpeg;base64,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" alt="Ігор Мирошниченко" width="72" height="72">
+    <div><b>Ігор Мирошниченко</b><span>PHP/Laravel-розробник · <a href="https://www.linkedin.com/in/ihor-myr/">LinkedIn</a> · <a href="https://t.me/IhorMyr">Telegram</a> · <a href="https://github.com/IhorMyroshnyckenkohm/n8n-ai-automations">GitHub</a></span></div>
   </div>
-  <ol class="steps3">
-    <li>Оберіть блок і натисніть один із готових прикладів</li>
-    <li>Натисніть кнопку: запит піде в n8n, AI відповість за 3–10 секунд</li>
-    <li>Подивіться результат і що саме зробив сценарій</li>
-  </ol>
+  <h1>Мої автоматизації на n8n + AI</h1>
+  <p class="lead">Тут зібрав кілька сценаріїв, які зробив на n8n з Google Gemini. Усі вони підключені наживо, тому їх можна просто потикати: обрати приклад, натиснути кнопку і подивитись, що відповість сценарій. Зазвичай відповідь приходить за 3–10 секунд.</p>
+  <p class="lead" style="margin-top:10px">До цього в Redoo Group я робив Workflow Designer для CRM — конструктор бізнес-процесів з тригерами, умовами і діями. n8n по суті про те саме, тільки тепер з AI всередині.</p>
+  <nav class="nav" aria-label="Розділи">
+    <a href="#leads">Заявки з сайту</a><a href="#content">Описи товарів</a><a href="#agent">AI-агент</a><a href="#errors">Сповіщення про помилки</a>
+  </nav>
 </div></header>
 
 <section class="band alt" id="leads"><div class="wrap sec">
   <div>
     <span class="num">1</span>
-    <h2>Розбір заявок із сайту</h2>
-    <p class="what">AI читає заявку, визначає тип і пріоритет, пише чернетку відповіді. Заявка записується в Google Sheets, а термінові миттєво йдуть менеджеру в Telegram.</p>
+    <h2>Обробка заявок з сайту</h2>
+    <p class="what">Заявка з форми летить у вебхук n8n. Gemini визначає, що це: продаж, підтримка, партнерство чи спам, ставить пріоритет і пише чернетку відповіді. Все пишеться в Google Sheets, а якщо заявка термінова — мені одразу приходить повідомлення в Telegram. Спам нікуди не записується.</p>
     <p class="k">Як протестувати</p>
     <ol class="how">
-      <li>Натисніть «Корпоративне замовлення» і «Надіслати».</li>
-      <li>Подивіться на маршрут: заявка пройшла всі 5 кроків, бо пріоритет високий.</li>
-      <li>Спробуйте «Спам»: AI зупинить його на кроці Gemini і нікуди не запише.</li>
-      <li>Надішліть порожню форму: її відсіче перевірка ще до AI.</li>
+      <li>Натисніть «Корпоративне замовлення», потім «Надіслати заявку».</li>
+      <li>Зверху видно, через які кроки пройшла заявка. Тут пріоритет високий, тому дійде до Telegram.</li>
+      <li>Для порівняння спробуйте «Спам» — він зупиниться на AI.</li>
+      <li>Порожня форма взагалі не дійде до AI, її відсіє перевірка.</li>
     </ol>
-    <p class="under">Під капотом: Webhook → валідація → Gemini (строгий JSON) → розгалуження → Google Sheets → Telegram.</p>
+    <p class="under">Що всередині: Webhook → перевірка полів → Gemini (відповідь строго в JSON) → умови → Google Sheets → Telegram. Якщо модель раптом поверне щось не те, заявка не губиться, а позначається для ручної перевірки.</p>
   </div>
   <div class="live console">
     <div class="card wide"><div class="route" id="route"><div class="fill" id="fill"></div></div></div>
@@ -146,10 +144,10 @@ footer{color:var(--mute);font-size:14px}
       <label for="lm">Повідомлення</label><textarea id="lm" placeholder="Напишіть, що вам потрібно…"></textarea>
       <input class="hp" id="lw" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="send" id="leadSend" type="submit">Надіслати заявку</button>
-      <p class="note">Демо: заявки потрапляють у тестову таблицю. Не вводьте реальних даних.</p>
+      <p class="note">Заявки йдуть у мою тестову таблицю, тож реальні дані краще не писати.</p>
     </form>
     <div class="card out">
-      <div id="leadOut" aria-live="polite"><p class="empty">Тут з'явиться відповідь AI: категорія, пріоритет, зміст і чернетка відповіді клієнту.</p></div>
+      <div id="leadOut" aria-live="polite"><p class="empty">Тут з'явиться результат: тип заявки, пріоритет, короткий зміст і чернетка відповіді.</p></div>
     </div>
   </div>
 </div></section>
@@ -157,15 +155,15 @@ footer{color:var(--mute);font-size:14px}
 <section class="band" id="content"><div class="wrap sec">
   <div>
     <span class="num">2</span>
-    <h2>Опис товару за 10 секунд</h2>
-    <p class="what">Для інтернет-магазину: з назви й характеристик AI пише SEO-назву, опис, мета-опис для Google і розмітку Schema.org. У робочій версії товари беруться з Google Sheets пачкою щоранку, і результат пишеться назад у таблицю.</p>
+    <h2>Описи товарів для інтернет-магазину</h2>
+    <p class="what">Я давно працюю з e-commerce, і заповнення карток товарів — це вічна рутина. Тут з назви й характеристик Gemini пише SEO-назву, опис, мета-опис і розмітку Schema.org. У робочому варіанті сценарій щоранку бере нові товари з Google Sheets і записує результат назад у таблицю, а тут для демо зробив окремий вебхук.</p>
     <p class="k">Як протестувати</p>
     <ol class="how">
-      <li>Оберіть приклад товару або впишіть свій.</li>
+      <li>Оберіть один з прикладів або впишіть свій товар.</li>
       <li>Натисніть «Згенерувати».</li>
-      <li>Подивіться, як картка виглядатиме в пошуку Google, сам опис і розмітку JSON-LD.</li>
+      <li>Побачите, як це виглядатиме в Google, сам опис, а JSON-LD можна розгорнути внизу.</li>
     </ol>
-    <p class="under">Під капотом: Webhook → обрізання вводу → Gemini → парсинг JSON → відповідь. AI не вигадує характеристик, яких немає у вводі.</p>
+    <p class="under">Що всередині: Webhook → обмеження довжини вводу → Gemini → розбір JSON → відповідь. У промпті прошу не вигадувати характеристик, але модель інколи щось додає від себе — це те, що я ще доводжу.</p>
   </div>
   <div class="live console">
     <form class="card" id="prodForm" novalidate>
@@ -175,7 +173,7 @@ footer{color:var(--mute);font-size:14px}
       <label for="pf">Характеристики</label><textarea id="pf" placeholder="Матеріал, об'єм, розмір, особливості…"></textarea>
       <button class="send" id="prodSend" type="submit">Згенерувати</button>
     </form>
-    <div class="card out" id="prodOut" aria-live="polite"><p class="empty">Тут з'являться SEO-назва, опис і JSON-LD.</p></div>
+    <div class="card out" id="prodOut" aria-live="polite"><p class="empty">Тут з'явиться результат.</p></div>
   </div>
 </div></section>
 
@@ -183,18 +181,18 @@ footer{color:var(--mute);font-size:14px}
   <div>
     <span class="num">3</span>
     <h2>AI-агент з інструментами</h2>
-    <p class="what">Агент сам вирішує, коли взяти офіційний курс з API Нацбанку, коли порахувати калькулятором, а коли пошукати у Wikipedia. Пам'ятає розмову. Під кожною відповіддю видно, які інструменти він викликав. Робоча версія живе в Telegram-боті.</p>
+    <p class="what">Тут хотів показати, чим агент відрізняється від звичайного чат-бота: він сам вирішує, коли сходити в API Нацбанку за курсом, коли порахувати калькулятором, а коли пошукати у Wikipedia. Розмову пам'ятає. Під кожною відповіддю я вивів, які інструменти він використав. Основна версія в мене працює як Telegram-бот, а сюди підключив той самий агент через вебхук.</p>
     <p class="k">Як протестувати</p>
     <ol class="how">
-      <li>Натисніть «1250 євро в гривнях» і подивіться: агент викличе курс НБУ і калькулятор.</li>
-      <li>Потім «А в доларах?»: він пам'ятає суму з попереднього питання.</li>
-      <li>Спитайте факт, наприклад про n8n: він піде у Wikipedia.</li>
+      <li>Натисніть «1250 євро в гривнях» — агент візьме курс НБУ і порахує.</li>
+      <li>Далі «А в доларах?» — він пам'ятає, про яку суму мова.</li>
+      <li>Можна спитати якийсь факт, тоді він піде у Wikipedia.</li>
     </ol>
-    <p class="under">Під капотом: Webhook → AI Agent (Gemini) + пам'ять + 3 інструменти → відповідь.</p>
+    <p class="under">Що всередині: Webhook → AI Agent на Gemini + пам'ять розмови + 3 інструменти → відповідь.</p>
   </div>
   <div class="live card chat">
     <div class="msgs" id="msgs" aria-live="polite">
-      <div class="m bot">Привіт! Я демо-агент. Можу дати курс валют НБУ, порахувати або знайти факт у Wikipedia.</div>
+      <div class="m bot">Привіт! Можу підказати курс НБУ, щось порахувати або знайти у Wikipedia.</div>
     </div>
     <form class="bar" id="chatForm">
       <div class="presets" id="chatPresets"></div>
@@ -206,14 +204,14 @@ footer{color:var(--mute);font-size:14px}
 <section class="band" id="errors"><div class="wrap sec">
   <div>
     <span class="num">4</span>
-    <h2>Моніторинг помилок</h2>
-    <p class="what">Окремий сценарій підключений до всіх інших. Якщо будь-який падає (закінчився ліміт API, злетіла авторизація Google, змінився формат даних), власнику одразу приходить повідомлення в Telegram з назвою сценарію, кроком і текстом помилки.</p>
+    <h2>Сповіщення про помилки</h2>
+    <p class="what">Автоматизація, яка тихо зламалась, гірша за відсутність автоматизації. Тому є окремий сценарій, підключений до решти: якщо щось падає, мені в Telegram приходить повідомлення з назвою сценарію, кроком і текстом помилки. Реально ловив так перевантаження моделі Gemini (503) і після цього перевів сценарії на іншу модель.</p>
     <p class="k">Як протестувати</p>
     <ol class="how">
-      <li>Сповіщення бачить лише власник, тому праворуч показано приклад повідомлення.</li>
-      <li>На співбесіді можу показати наживо: зламати крок у сценарії і показати алерт на телефоні.</li>
+      <li>Ці повідомлення приходять тільки мені, тому праворуч — як воно виглядає.</li>
+      <li>Наживо можу показати на дзвінку: зламаю крок у сценарії, і алерт прийде на телефон.</li>
     </ol>
-    <p class="under">Під капотом: Error Trigger → форматування → Telegram.</p>
+    <p class="under">Що всередині: Error Trigger → форматування повідомлення → Telegram.</p>
   </div>
   <div class="live">
     <div class="tg">
@@ -225,13 +223,13 @@ footer{color:var(--mute);font-size:14px}
         https://ihormyr.app.n8n.cloud/workflow/…/executions/…
         <div class="time">09:14</div>
       </div>
-      <small>Приклад повідомлення. Формат той самий, що надсилає сценарій.</small>
+      <small>Приклад того, що надсилає сценарій.</small>
     </div>
   </div>
 </div></section>
 
 <footer class="band alt"><div class="wrap">
-  Код усіх сценаріїв, скріни і інструкції: <a href="https://github.com/IhorMyroshnyckenkohm/n8n-ai-automations">GitHub</a> · Ігор Мирошниченко, PHP/Laravel-розробник · <a href="https://www.linkedin.com/in/ihor-myr/">LinkedIn</a> · <a href="https://t.me/IhorMyr">Telegram</a>
+  JSON усіх сценаріїв і скріни лежать на <a href="https://github.com/IhorMyroshnyckenkohm/n8n-ai-automations">GitHub</a> — їх можна імпортувати у свій n8n. Якщо є питання або ідея, що автоматизувати, пишіть у <a href="https://t.me/IhorMyr">Telegram</a> чи <a href="https://www.linkedin.com/in/ihor-myr/">LinkedIn</a>.
 </div></footer>
 
 <script>
@@ -245,7 +243,7 @@ async function post(path, body){
   const d = await r.json().catch(() => ({}));
   return {status:r.status, ok:r.ok, d};
 }
-const DOWN = '<p class="err">Сервіс зараз недоступний</p><p class="empty">Демо-сервер n8n може бути вимкнений або AI перевантажений. Спробуйте за хвилину або подивіться скріни на <a href="https://github.com/IhorMyroshnyckenkohm/n8n-ai-automations">GitHub</a>.</p>';
+const DOWN = '<p class="err">Зараз не відповідає</p><p class="empty">Можливо, мій n8n зараз вимкнений або модель перевантажена. Спробуйте за хвилину або гляньте скріни на <a href="https://github.com/IhorMyroshnyckenkohm/n8n-ai-automations">GitHub</a>.</p>';
 function busy(btn, on, text){ btn.disabled = on; btn.textContent = text; }
 
 /* 1. Leads */
@@ -272,14 +270,14 @@ $('leadForm').addEventListener('submit', async e => {
   try {
     const {status, ok, d} = await post('lead-intake', {name:$('ln').value.trim(), email:$('le').value.trim(), message:$('lm').value.trim(), source:'github-pages-demo'});
     clearInterval(timer);
-    if (status === 400) { paint(1, ['on','skip','skip','skip','skip']); leadOut.innerHTML = `<p class="err">Відсіяно перевіркою, AI не викликався</p><p class="empty">${esc((d.errors || []).join(', '))}</p>`; }
+    if (status === 400) { paint(1, ['on','skip','skip','skip','skip']); leadOut.innerHTML = `<p class="err">Відсіяно перевіркою, до AI не дійшло</p><p class="empty">${esc((d.errors || []).join(', '))}</p>`; }
     else if (!ok) throw 0;
-    else if (d.status === 'ignored' || d.category === 'spam') { paint(2, ['on','on','on','skip','skip']); leadOut.innerHTML = '<div class="vtop"><span class="badge b-cat">Спам</span></div><p class="sum">Відфільтровано</p><p class="empty">AI розпізнав спам: заявку не записано, менеджера не потурбовано.</p>'; }
+    else if (d.status === 'ignored' || d.category === 'spam') { paint(2, ['on','on','on','skip','skip']); leadOut.innerHTML = '<div class="vtop"><span class="badge b-cat">Спам</span></div><p class="sum">Відфільтровано</p><p class="empty">Це спам, тому нікуди не записано і сповіщення не надсилалось.</p>'; }
     else {
       const high = d.priority === 'high';
       paint(high ? 4 : 3, ['on','on','on','on', high ? 'on' : 'skip']);
       leadOut.innerHTML = `<div class="vtop"><span class="badge b-cat">${esc(CAT[d.category] || d.category)}</span><span class="badge b-${esc(d.priority)}">${esc(PRI[d.priority] || d.priority)}</span></div>
-        <p class="sum">${esc(d.summary)}</p><p class="empty" style="font-size:14px;margin-bottom:10px">${high ? 'Записано в таблицю, менеджеру надіслано алерт у Telegram.' : 'Записано в таблицю. Алерт не потрібен: пріоритет не високий.'}</p>
+        <p class="sum">${esc(d.summary)}</p><p class="empty" style="font-size:14px;margin-bottom:10px">${high ? 'Записано в таблицю, мені пішло сповіщення в Telegram.' : 'Записано в таблицю. Сповіщення не потрібне, пріоритет не високий.'}</p>
         <p class="k" style="margin-top:0">Чернетка відповіді клієнту</p><p class="draft" id="draft">${esc(d.reply_draft)}</p>
         <button type="button" class="mini" data-copy="draft">Копіювати чернетку</button>`;
     }
@@ -334,7 +332,7 @@ async function ask(text){
     const tools = [...new Set(d.tools || [])];
     w.className = 'm bot';
     w.innerHTML = fmt(d.reply) + (tools.length ? `<div class="tools">${tools.map(t => `<span class="tool">⚙ ${esc(TOOL[t] || t)}</span>`).join('')}</div>` : '');
-  } catch { w.className = 'm bot'; w.innerHTML = 'Сервіс зараз недоступний. Спробуйте за хвилину.'; }
+  } catch { w.className = 'm bot'; w.innerHTML = 'Щось не відповідає. Спробуйте за хвилину.'; }
   msgs.scrollTop = msgs.scrollHeight;
   busy($('chatSend'), false, 'Надіслати');
 }
