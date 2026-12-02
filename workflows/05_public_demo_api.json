@@ -1,0 +1,382 @@
+{
+  "name": "Public Demo API — product content + AI agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 5. Public demo API\nДва вебхуки для публічної демо-сторінки: генерація опису товару і чат з AI-агентом. Робочі сценарії 2 і 3 не зачіпає; ввід обрізається, щоб не витрачати ліміт моделі.",
+        "height": 180,
+        "width": 560
+      },
+      "id": "5001a0d7-92ab-495e-98df-dc9e991b2227",
+      "name": "Note 4a910e",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "product-demo",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "3e4860d9-d577-4ef0-9c84-94a209255bdd",
+      "name": "Webhook product",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -100
+      ],
+      "webhookId": "7d008454-944b-4b17-aeeb-495cf22c22a5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst clip = (v, n) => String(v || '').trim().slice(0, n);\nreturn [{ json: {\n  sku: 'DEMO',\n  name: clip(b.name, 120) || 'Товар без назви',\n  category: clip(b.category, 80) || 'Без категорії',\n  features: clip(b.features, 600) || '—',\n}}];"
+      },
+      "id": "f5775f7f-69aa-494e-8f50-89e991fc8248",
+      "name": "Product input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  generationConfig: { temperature: 0.6, maxOutputTokens: 8192, responseMimeType: 'application/json' },\n  systemInstruction: { parts: [{ text: 'Ти досвідчений e-commerce копірайтер. Пишеш українською, без води й вигаданих характеристик — тільки на основі наданих даних. Відповідай ЛИШЕ валідним JSON: {\"title\":\"SEO-назва до 70 символів\",\"description\":\"опис 600-900 символів у HTML (<p>, <ul><li>)\",\"meta_description\":\"до 160 символів\",\"json_ld\":{Schema.org Product: @context, @type, name, category, description } }' }] },\n  contents: [{ role: 'user', parts: [{ text: 'Назва: ' + $json.name + '\\nКатегорія: ' + $json.category + '\\nХарактеристики: ' + $json.features }] }]\n}) }}",
+        "options": {}
+      },
+      "id": "6e6e87f2-815d-45e9-95ab-3a281c16c464",
+      "name": "Gemini: product",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        -100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gemini повертає текст; дістаємо з нього JSON навіть якщо модель обгорнула його в ```json\nfunction parseAi(resp) {\n  const parts = resp?.candidates?.[0]?.content?.parts || [];\n  const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();\n  const clean = text.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  const start = clean.indexOf('{');\n  const end = clean.lastIndexOf('}');\n  if (start === -1 || end === -1) throw new Error('No JSON in model response');\n  return JSON.parse(clean.slice(start, end + 1));\n}\n\ntry {\n  const ai = parseAi($input.first().json);\n  return [{ json: { ok: true, title: ai.title, description: ai.description, meta_description: String(ai.meta_description || '').slice(0, 160), json_ld: ai.json_ld } }];\n} catch (e) {\n  return [{ json: { ok: false, error: 'AI parse error' } }];\n}"
+      },
+      "id": "43d4b60d-a2cd-4ff7-b03e-f52060066778",
+      "name": "Product parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "7c2a537c-c259-48b2-9bc4-6a346c9abd6f",
+      "name": "Respond product",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-demo",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "2f504e53-3e24-432e-9997-a13fed2634bf",
+      "name": "Webhook agent",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        260
+      ],
+      "webhookId": "935bb9cd-46bd-42f3-a291-7f9bb83ac9c7"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nreturn [{ json: {\n  message: String(b.message || '').trim().slice(0, 500) || 'Привіт',\n  session: String(b.session || 'demo').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40) || 'demo',\n}}];"
+      },
+      "id": "3919b1ce-c3c6-42d6-9ccc-779b3c972aba",
+      "name": "Agent input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "=Ти корисний бізнес-асистент на демо-сторінці. Відповідай коротко, мовою користувача. Для курсів валют ЗАВЖДИ використовуй інструмент NBU exchange rate, для обчислень — Calculator, для фактів — Wikipedia. Не вигадуй цифр. Сьогодні: {{ $now.toFormat('yyyy-MM-dd') }}.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "35900b9b-409d-46b0-9c36-1313d16c3660",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        480,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "583d5b91-f1a1-4861-9e18-87c3b26ed1fd",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        360,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Agent input').item.json.session }}",
+        "contextWindowLength": 8
+      },
+      "id": "6d59edb9-ed08-404c-a89b-f1bfe2ea6adc",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        520,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Офіційний курс валюти до гривні від Національного банку України на сьогодні.",
+        "url": "=https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json&valcode={{ $fromAI('currency', 'ISO 4217 код валюти, наприклад USD або EUR', 'string') }}",
+        "options": {}
+      },
+      "id": "3cb452be-037e-4d75-bdd2-d698562092ab",
+      "name": "NBU exchange rate",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        480
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f66182b4-2f1c-45ae-ab65-dc8299dc60ef",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        840,
+        480
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f9fd1e3c-fede-406e-9c37-d8e5c791d01f",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, reply: $json.output, tools: ($json.intermediateSteps || []).map(s => s.action && s.action.tool).filter(Boolean) }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "ee586079-50e1-4543-b677-9da8b30ca58f",
+      "name": "Respond agent",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook product": {
+      "main": [
+        [
+          {
+            "node": "Product input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product input": {
+      "main": [
+        [
+          {
+            "node": "Gemini: product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: product": {
+      "main": [
+        [
+          {
+            "node": "Product parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product parse": {
+      "main": [
+        [
+          {
+            "node": "Respond product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook agent": {
+      "main": [
+        [
+          {
+            "node": "Agent input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NBU exchange rate": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
