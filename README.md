@@ -2,7 +2,16 @@
 
 Ігор Мирошниченко · PHP/Laravel-розробник · [LinkedIn](https://www.linkedin.com/in/ihor-myr/) · [Telegram](https://t.me/IhorMyr)
 
-**▶ Живе демо:** [ihormyroshnyckenkohm.github.io/n8n-ai-automations](https://ihormyroshnyckenkohm.github.io/n8n-ai-automations/) — надішліть заявку і подивіться, як AI її класифікує.
+## ▶ Спробувати без реєстрації
+
+**[ihormyroshnyckenkohm.github.io/n8n-ai-automations](https://ihormyroshnyckenkohm.github.io/n8n-ai-automations/)** — усі сценарії можна потестувати прямо на сторінці:
+
+| Що спробувати | Що побачите |
+|---|---|
+| **1. Заявки з сайту:** натисніть «Корпоративне замовлення» → «Надіслати» | Категорію, пріоритет, короткий зміст і чернетку відповіді; маршрут заявки по кроках |
+| **2. Опис товару:** оберіть приклад → «Згенерувати» | SEO-назву, вигляд у Google, HTML-опис і JSON-LD |
+| **3. AI-агент:** «1250 євро в гривнях», потім «А в доларах?» | Відповідь з офіційним курсом НБУ і список інструментів, які викликав агент |
+| **4. Моніторинг:** приклад сповіщення | Формат алерту, який приходить у Telegram при збої |
 
 Набір production-ready сценаріїв n8n, у яких LLM (Google Gemini API) вбудований у реальні бізнес-процеси: обробка заявок, генерація контенту для e-commerce, AI-агент з інструментами та моніторинг помилок.
 Кожен сценарій має валідацію вхідних даних, обробку збоїв моделі (fallback замість падіння), повтори HTTP-запитів і окремий вузол `Config`, тож переноситься в інше середовище без правок логіки.
@@ -13,6 +22,7 @@
 | 2 | [AI Product Content](workflows/02_ai_product_content.json) | Пакетна обробка з rate limit, SEO-контент і Schema.org JSON-LD, запис назад у таблицю, звіт про помилки |
 | 3 | [Telegram AI Agent](workflows/03_telegram_ai_agent.json) | AI-агент (tool use): пам'ять розмови на чат, виклик зовнішнього API (НБУ), калькулятор, Wikipedia |
 | 4 | [Error Monitor](workflows/04_error_monitor.json) | Централізований Error Workflow: алерт у Telegram з вузлом, текстом помилки та посиланням на виконання |
+| 5 | [Public Demo API](workflows/05_public_demo_api.json) | Публічні вебхуки для демо-сторінки: генерація опису товару і чат з агентом, CORS, обмеження вводу |
 
 ---
 
